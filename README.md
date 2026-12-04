@@ -30,35 +30,23 @@ Supports both chemical and coherent spinodals (with elastic energy corrections).
 - **Independent FD validation** comparing H[0,0] to d²G/dx² from `calculate(GM)`;
   RMS < 0.001 kJ/mol for Fe-Cr and Al-Zn
 
-## Requirements
-
-This package requires a fork of pycalphad that exposes `fixed_component_differential`
-(the Jansson analytical Hessian kernel). The standard PyPI release does not include
-this function.
-
-Install the fork before installing `spinodal`:
-
-```bash
-pip install git+https://github.com/ichasekatz/pycalphad.git@second-order-jansson-tt
-```
-
-or with uv:
-
-```bash
-uv pip install git+https://github.com/ichasekatz/pycalphad.git@second-order-jansson-tt
-```
-
 ## Installation
 
+`spinodal` is managed with [uv](https://docs.astral.sh/uv/). Clone the repository
+and sync the environment — all dependencies, including the required
+[pycalphad fork](https://github.com/ichasekatz/pycalphad/tree/second-order-jansson-tt)
+that exposes `fixed_component_differential`, are installed automatically.
+
 ```bash
-uv add spinodal
+git clone https://github.com/ichasekatz/spinodal.git
+cd spinodal
+uv sync
 ```
 
-or with pip:
-
-```bash
-pip install spinodal
-```
+> **Note:** `spinodal` depends on a fork of pycalphad
+> ([`ichasekatz/pycalphad@second-order-jansson-tt`](https://github.com/ichasekatz/pycalphad/tree/second-order-jansson-tt))
+> that adds the Jansson analytical Hessian kernel. The standard PyPI release of
+> pycalphad does not include this function.
 
 ## Quickstart
 
