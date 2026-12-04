@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from .hessian import chemical_hessian, _build_single_phase_state, _component_global_index_map
+from .hessian import _build_single_phase_state, _component_global_index_map, chemical_hessian
 
 if TYPE_CHECKING:
     from pycalphad import Database
@@ -77,11 +77,8 @@ def finite_difference_hessian(
         dep_component (str): Dependent component used.
     """
     from pycalphad import variables as v
-    from collections import OrderedDict
 
-    H_jan, indep_components, dep_component = chemical_hessian(
-        dbf, components, phase_name, conds, dep_component
-    )
+    H_jan, indep_components, dep_component = chemical_hessian(dbf, components, phase_name, conds, dep_component)
     n = len(indep_components)
 
     _, _, _, eff_comps = _build_single_phase_state(dbf, components, phase_name, conds)
@@ -151,12 +148,8 @@ def compare_hessians(
             - ``indep_components`` (list[str]): Component names.
             - ``dep_component`` (str): Dependent component used.
     """
-    H_jan, indep_components, dep_component = chemical_hessian(
-        dbf, components, phase_name, conds, dep_component
-    )
-    H_fd, _, _ = finite_difference_hessian(
-        dbf, components, phase_name, conds, dep_component, h=h, scheme=scheme
-    )
+    H_jan, indep_components, dep_component = chemical_hessian(dbf, components, phase_name, conds, dep_component)
+    H_fd, _, _ = finite_difference_hessian(dbf, components, phase_name, conds, dep_component, h=h, scheme=scheme)
     abs_diff = np.abs(H_jan - H_fd)
     denom = np.maximum(np.abs(H_jan), 1.0)
     rel_diff = abs_diff / denom

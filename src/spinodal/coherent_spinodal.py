@@ -24,9 +24,9 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from .eigenanalysis import gauge_invariant_eig, min_eigenvalue, n_negative_eigenvalues
-from .hessian import chemical_hessian
 from ._exceptions import DependentComponentError
+from .eigenanalysis import min_eigenvalue, n_negative_eigenvalues
+from .hessian import chemical_hessian
 
 if TYPE_CHECKING:
     from pycalphad import Database
@@ -63,19 +63,14 @@ def elastic_correction_matrix(
         DependentComponentError: If a component in indep_components is missing
             from the eta dict.
     """
-    n = len(indep_components)
     prefactor = 2.0 * E * V_m / (1.0 - nu)
 
     for comp in indep_components:
         if comp.upper() not in {k.upper() for k in eta}:
-            raise DependentComponentError(
-                f"eta missing for component '{comp}'. "
-                f"Available: {list(eta)}"
-            )
+            raise DependentComponentError(f"eta missing for component '{comp}'. Available: {list(eta)}")
 
     eta_vec = np.array(
-        [eta[next(k for k in eta if k.upper() == comp.upper())]
-         for comp in indep_components],
+        [eta[next(k for k in eta if k.upper() == comp.upper())] for comp in indep_components],
         dtype=float,
     )
     C = prefactor * np.outer(eta_vec, eta_vec)
@@ -117,9 +112,7 @@ def coherent_hessian(
         indep_components (list[str]): Component names for rows/columns.
         dep_component (str): Dependent component used.
     """
-    H_chem, indep_components, dep_component = chemical_hessian(
-        dbf, components, phase_name, conds, dep_component
-    )
+    H_chem, indep_components, dep_component = chemical_hessian(dbf, components, phase_name, conds, dep_component)
     C = elastic_correction_matrix(indep_components, dep_component, eta, E, V_m, nu)
     H_coh = H_chem + C
     return H_chem, H_coh, indep_components, dep_component
@@ -169,15 +162,14 @@ def coherent_stability_at_point(
             - ``error`` (str | None): Error message on failure.
     """
     from pycalphad import variables as v
+
     from ._exceptions import EquilibriumConvergenceError, SpinodallHessianError
 
     conds = {v.T: T, v.P: P}
     conds.update({v.X(comp): frac for comp, frac in composition_dict.items()})
 
     try:
-        H_chem, H_coh, indep_comps, dep = coherent_hessian(
-            dbf, components, phase_name, conds, eta, E, V_m, nu, dep_component
-        )
+        H_chem, H_coh, indep_comps, dep = coherent_hessian(dbf, components, phase_name, conds, eta, E, V_m, nu, dep_component)
         min_ec = min_eigenvalue(H_chem)
         min_ecoh = min_eigenvalue(H_coh)
         n_neg_c = n_negative_eigenvalues(H_chem)
@@ -197,12 +189,13 @@ def coherent_stability_at_point(
             "error": None,
         }
     except (EquilibriumConvergenceError, SpinodallHessianError, DependentComponentError) as exc:
-        import numpy as _np
+        import numpy as np  # noqa: PLC0415
+
         return {
             "H_chem": None,
             "H_coh": None,
-            "min_eig_chem": _np.nan,
-            "min_eig_coh": _np.nan,
+            "min_eig_chem": np.nan,
+            "min_eig_coh": np.nan,
             "n_neg_chem": -1,
             "n_neg_coh": -1,
             "stable_chem": None,

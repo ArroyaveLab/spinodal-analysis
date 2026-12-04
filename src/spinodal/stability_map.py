@@ -17,12 +17,12 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 from pycalphad import variables as v
 
-from .eigenanalysis import gauge_invariant_eig, min_eigenvalue, n_negative_eigenvalues
-from .hessian import chemical_hessian
 from ._exceptions import (
     EquilibriumConvergenceError,
     SpinodallHessianError,
 )
+from .eigenanalysis import gauge_invariant_eig, n_negative_eigenvalues
+from .hessian import chemical_hessian
 
 if TYPE_CHECKING:
     from pycalphad import Database
@@ -64,9 +64,7 @@ def stability_at_point(
     conds.update({v.X(comp): frac for comp, frac in composition_dict.items()})
 
     try:
-        H, indep_comps, dep = chemical_hessian(
-            dbf, components, phase_name, conds, dep_component=dep_component
-        )
+        H, indep_comps, dep = chemical_hessian(dbf, components, phase_name, conds, dep_component=dep_component)
         evals, evecs = gauge_invariant_eig(H)
         n_neg = n_negative_eigenvalues(H)
         return {
@@ -124,7 +122,12 @@ def stability_map(
     results = []
     for comp_dict in composition_grid:
         result = stability_at_point(
-            dbf, components, phase_name, T, P, comp_dict,
+            dbf,
+            components,
+            phase_name,
+            T,
+            P,
+            comp_dict,
             dep_component=dep_component,
         )
         result.update(comp_dict)
@@ -160,6 +163,11 @@ def binary_spinodal_scan(
     """
     grid = [{comp_name: float(x)} for x in comp_values]
     return stability_map(
-        dbf, components, phase_name, T, P, grid,
+        dbf,
+        components,
+        phase_name,
+        T,
+        P,
+        grid,
         dep_component=dep_component,
     )

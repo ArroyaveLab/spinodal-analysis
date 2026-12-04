@@ -51,8 +51,19 @@ ignore = [
     "N806",      # variable-in-function-uppercase (same convention)
     "D102",      # missing-docstring-in-public-method (test methods)
     "B905",      # zip-without-explicit-strict (style preference)
+    "B023",      # function-uses-loop-var — pre-existing closure pattern in boundary_detection
+    "PLC0415",   # import-outside-toplevel — intentional lazy imports (matplotlib, pycalphad.variables)
+    "D101",      # missing-docstring-in-public-class (test classes)
+    "D103",      # missing-docstring-in-public-function (test helpers)
+    "N801",      # class-name-capwords — pre-existing test class naming (TestSpinodal_*)
 ]
 pydocstyle.convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Example scripts: matplotlib.use() must precede pyplot import (E402),
+# matplotlib aliasing is optional (ICN001), dict() literals are fine (C408),
+# PLC0415 covers deferred imports used for the same reason as E402.
+"src/spinodal/examples/*.py" = ["E402", "ICN001", "C408", "PLC0415", "D103", "PLR0915", "F841"]
 
 [tool.ruff.format]
 quote-style = "double"

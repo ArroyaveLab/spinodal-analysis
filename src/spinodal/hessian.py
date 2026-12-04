@@ -16,7 +16,6 @@ from collections import OrderedDict
 from typing import TYPE_CHECKING
 
 import numpy as np
-
 from pycalphad import Workspace
 from pycalphad import variables as v
 from pycalphad.core.minimizer import fixed_component_differential
@@ -24,14 +23,13 @@ from pycalphad.core.minimizer import fixed_component_differential
 from ._exceptions import (
     ComponentIndexError,
     DependentComponentError,
-    EquilibriumConvergenceError,
     SpinodallHessianError,
 )
 
 if TYPE_CHECKING:
     from pycalphad import Database
-    from pycalphad.core.minimizer import SystemSpecification, SystemState
     from pycalphad.core.composition_set import CompositionSet
+    from pycalphad.core.minimizer import SystemSpecification, SystemState
 
 
 def _build_single_phase_state(
@@ -57,15 +55,8 @@ def _build_single_phase_state(
         effective_components is the filtered component list actually passed to Workspace.
 
     """
-    phase_has_va = any(
-        'VA' in [str(s).upper() for s in sublat]
-        for sublat in dbf.phases[phase_name].constituents
-    )
-    effective_components = (
-        components
-        if phase_has_va
-        else [c for c in components if str(c).upper() != 'VA']
-    )
+    phase_has_va = any("VA" in [str(s).upper() for s in sublat] for sublat in dbf.phases[phase_name].constituents)
+    effective_components = components if phase_has_va else [c for c in components if str(c).upper() != "VA"]
 
     # N (system amount) must be fixed; without it N is a free state variable
     # and the equilibrium matrix becomes under-determined.
@@ -97,10 +88,7 @@ def _build_single_phase_state(
             x_prescribed[s[2:].upper()] = float(np.asarray(val).flat[0])
 
     # Build the full site-fraction vector in constituent order.
-    constituents = [
-        [str(c) for c in sublat]
-        for sublat in dbf.phases[phase_name].constituents
-    ]
+    constituents = [[str(c) for c in sublat] for sublat in dbf.phases[phase_name].constituents]
     site_fracs: list[float] = []
     for sublat in constituents:
         nonva = [c for c in sublat if c.upper() != "VA"]
@@ -137,9 +125,7 @@ def _build_single_phase_state(
     )
     compsets = [target_cs]
 
-    cur_conds = OrderedDict(
-        (key, float(np.asarray(val).flat[0])) for key, val in effective_conds.items()
-    )
+    cur_conds = OrderedDict((key, float(np.asarray(val).flat[0])) for key, val in effective_conds.items())
     spec = wks.solver.get_system_spec(compsets, cur_conds)
     state = spec.get_new_state(compsets)
     # One iteration initialises the Lagrange multipliers from the first KKT step.
@@ -165,10 +151,7 @@ def _component_global_index_map(effective_components: list[str]) -> dict[str, in
     Returns:
         dict[str, int]: Component name (uppercase) to global index (VA excluded).
     """
-    non_va = [
-        c for c in sorted(str(x) for x in effective_components)
-        if str(c).upper() != 'VA'
-    ]
+    non_va = [c for c in sorted(str(x) for x in effective_components) if str(c).upper() != "VA"]
     return {c.upper(): i for i, c in enumerate(non_va)}
 
 
@@ -189,7 +172,7 @@ def _fixed_component_indices(conds: dict, comp_to_global: dict[str, int]) -> set
     fixed = set()
     for key in conds:
         s = str(key)
-        if s.startswith('X_'):
+        if s.startswith("X_"):
             comp_name = s[2:].upper()
             if comp_name in comp_to_global:
                 fixed.add(comp_to_global[comp_name])
@@ -245,19 +228,14 @@ def chemical_hessian(
         Kunselman (2026), Ch. 6, Eq. 6.9.
         Sundman et al. (2015), Eq. 74 (foundation of fixed_component_differential).
     """
-    spec, state, compsets, effective_components = _build_single_phase_state(
-        dbf, components, phase_name, conds
-    )
+    spec, state, compsets, effective_components = _build_single_phase_state(dbf, components, phase_name, conds)
 
     nonvacant = [str(x) for x in compsets[0].phase_record.nonvacant_elements]
     comp_to_global = _component_global_index_map(effective_components)
     fixed_global_indices = _fixed_component_indices(conds, comp_to_global)
 
     if dep_component is None:
-        candidates = [
-            c for c in sorted(nonvacant)
-            if comp_to_global.get(c.upper()) not in fixed_global_indices
-        ]
+        candidates = [c for c in sorted(nonvacant) if comp_to_global.get(c.upper()) not in fixed_global_indices]
         if not candidates:
             raise DependentComponentError(
                 f"All nonvacant components appear in composition conditions. "
@@ -269,8 +247,7 @@ def chemical_hessian(
     dep_component = dep_component.upper()
     if dep_component not in comp_to_global:
         raise ComponentIndexError(
-            f"Dependent component '{dep_component}' not found in component map. "
-            f"Available: {list(comp_to_global)}"
+            f"Dependent component '{dep_component}' not found in component map. Available: {list(comp_to_global)}"
         )
     dep_idx = comp_to_global[dep_component]
 
@@ -281,10 +258,7 @@ def chemical_hessian(
     for j, comp_j in enumerate(indep_components):
         j_global = comp_to_global.get(comp_j.upper())
         if j_global is None:
-            raise ComponentIndexError(
-                f"Component '{comp_j}' not found in component map. "
-                f"Available: {list(comp_to_global)}"
-            )
+            raise ComponentIndexError(f"Component '{comp_j}' not found in component map. Available: {list(comp_to_global)}")
         delta_mu, _, _ = fixed_component_differential(spec, state, j_global)
         delta_mu = np.asarray(delta_mu, dtype=float)
 
