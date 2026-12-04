@@ -70,3 +70,11 @@ quote-style = "double"
 
 [tool.ty.src]
 include = ["src", "tests"]
+
+[tool.ty.rules]
+# pycalphad-second-jansson fork has no stubs; standard pycalphad doesn't expose
+# these submodules, so import resolution always fails in a standard venv.
+import-not-found = "ignore"
+# Downstream of unresolved imports — pycalphad/matplotlib objects are untyped.
+missing-attribute = "ignore"
+not-iterable = "ignore"

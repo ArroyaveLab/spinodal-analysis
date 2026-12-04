@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 from pycalphad import Workspace
 from pycalphad import variables as v
-from pycalphad.core.minimizer import fixed_component_differential
+from pycalphad.core.minimizer import fixed_component_differential  # type: ignore[import-not-found]
 
 from ._exceptions import (
     ComponentIndexError,
@@ -28,8 +28,8 @@ from ._exceptions import (
 
 if TYPE_CHECKING:
     from pycalphad import Database
-    from pycalphad.core.composition_set import CompositionSet
-    from pycalphad.core.minimizer import SystemSpecification, SystemState
+    from pycalphad.core.composition_set import CompositionSet  # type: ignore[import-not-found]
+    from pycalphad.core.minimizer import SystemSpecification, SystemState  # type: ignore[import-not-found]
 
 
 def _build_single_phase_state(
@@ -55,7 +55,7 @@ def _build_single_phase_state(
         effective_components is the filtered component list actually passed to Workspace.
 
     """
-    phase_has_va = any("VA" in [str(s).upper() for s in sublat] for sublat in dbf.phases[phase_name].constituents)
+    phase_has_va = any("VA" in [str(s).upper() for s in sublat] for sublat in dbf.phases[phase_name].constituents)  # type: ignore[union-attr]
     effective_components = components if phase_has_va else [c for c in components if str(c).upper() != "VA"]
 
     # N (system amount) must be fixed; without it N is a free state variable
@@ -88,7 +88,7 @@ def _build_single_phase_state(
             x_prescribed[s[2:].upper()] = float(np.asarray(val).flat[0])
 
     # Build the full site-fraction vector in constituent order.
-    constituents = [[str(c) for c in sublat] for sublat in dbf.phases[phase_name].constituents]
+    constituents = [[str(c) for c in sublat] for sublat in dbf.phases[phase_name].constituents]  # type: ignore[union-attr]
     site_fracs: list[float] = []
     for sublat in constituents:
         nonva = [c for c in sublat if c.upper() != "VA"]
@@ -126,7 +126,7 @@ def _build_single_phase_state(
     compsets = [target_cs]
 
     cur_conds = OrderedDict((key, float(np.asarray(val).flat[0])) for key, val in effective_conds.items())
-    spec = wks.solver.get_system_spec(compsets, cur_conds)
+    spec = wks.solver.get_system_spec(compsets, cur_conds)  # type: ignore[attr-defined]
     state = spec.get_new_state(compsets)
     # One iteration initialises the Lagrange multipliers from the first KKT step.
     # This is sufficient: fixed_component_differential re-solves the linear

@@ -156,7 +156,7 @@ def spinodal_curve_newton(
     fd_eps: float = _fd_eps_default,
     tol: float = 1e-9,
     max_iter: int = 20,
-) -> dict[str, np.ndarray]:
+) -> dict[str, np.ndarray | str]:
     r"""Trace both branches of the binary spinodal curve over a temperature array.
 
     For each temperature in T_arr, Newton-Raphson finds the spinodal

@@ -148,7 +148,7 @@ def plot_n_negative_eigenvalues_map(
     valid = (n_neg >= 0) & np.isfinite(x_vals) & np.isfinite(y_vals)
     n_max = int(np.max(n_neg[valid])) if valid.any() else 1
     bounds = np.arange(-0.5, n_max + 1.5, 1.0)
-    norm = BoundaryNorm(bounds, plt.cm.get_cmap(cmap).N)
+    norm = BoundaryNorm(bounds, plt.cm.get_cmap(cmap).N)  # type: ignore[attr-defined]
 
     sc = ax.scatter(
         x_vals[valid],
@@ -251,7 +251,7 @@ def plot_eigenvalues_vs_temperature(
         if ev is not None:
             eig_matrix[k, : len(ev)] = ev
 
-    colors = plt.cm.tab10.colors
+    colors = plt.cm.tab10.colors  # type: ignore[attr-defined]
     for m in range(n_eigs):
         ax.plot(
             T_values,
