@@ -32,6 +32,7 @@ from pycalphad import Database
 from pycalphad import variables as v
 from scipy.optimize import brentq
 
+from spinodal._exceptions import EquilibriumConvergenceError, SpinodallHessianError
 from spinodal.hessian import chemical_hessian
 
 # ── Physical constants ────────────────────────────────────────────────────────
@@ -100,7 +101,10 @@ def numerical_min_eigenvalue(dbf: Database, x_b: float, T: float) -> float:
         float: Minimum gauge-invariant eigenvalue in J/mol.
     """
     conds = {v.T: T, v.P: _pressure, v.X("B"): x_b}
-    H, _, _ = chemical_hessian(dbf, _components, _phase_name, conds)
+    try:
+        H, _, _ = chemical_hessian(dbf, _components, _phase_name, conds)
+    except (EquilibriumConvergenceError, SpinodallHessianError, ValueError):
+        return float("inf")
     # Binary: H is 1×1; gauge-invariant eigenvalue = H[0,0] / G_11 = H[0,0] / 2
     return float(H[0, 0]) / 2.0
 
